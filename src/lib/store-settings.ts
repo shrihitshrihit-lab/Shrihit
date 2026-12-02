@@ -23,7 +23,7 @@ export const DEFAULT_STORE_SETTINGS: StoreSettings = {
   phone: "7988140173",
   address: "613, Jundla Gate, Karnal, Haryana",
   whatsapp_number: "+917988140173",
-  free_shipping_threshold: 600,
+  free_shipping_threshold: 299,
   shipping_cost: 80,
   razorpay_enabled: true,
   instagram_url: "",
