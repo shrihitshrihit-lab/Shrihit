@@ -37,8 +37,7 @@ const CollectionBanner = () => {
               </h2>
               <p className="font-body text-secondary-foreground/80 text-lg mb-8">
                 Everything you need for a blessed Diwali celebration. 
-                Premium brass items, sacred ingredients & divine accessories — 
-                all in one beautifully curated gift box.
+                Pooja essentials for the festival, gathered in one thoughtfully curated kit.
               </p>
               <div className="flex flex-col sm:flex-row gap-4">
                 <Button variant="sacredLight" size="lg" className="group">

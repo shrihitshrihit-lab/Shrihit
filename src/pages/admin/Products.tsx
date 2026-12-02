@@ -793,7 +793,7 @@ const Products = () => {
                     id="tags"
                     value={formData.tags}
                     onChange={(e) => setFormData({ ...formData, tags: e.target.value })}
-                    placeholder="pooja, brass, diya"
+                    placeholder="pooja, samagri, incense"
                   />
                 </div>
               </div>

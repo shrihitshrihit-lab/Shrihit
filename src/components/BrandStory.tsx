@@ -31,7 +31,7 @@ const BrandStory = () => {
             At Shrihit, we believe that every pooja is a conversation with the divine. 
             Born from a deep respect for Indian traditions, we curate premium spiritual 
             products that honor our heritage. From daily aarti to grand festivals, 
-            our handpicked brass items and sacred essentials bring authenticity to 
+            our handpicked pooja essentials bring authenticity to 
             your prayers. <span className="text-foreground font-medium">भरोसे का नाम — श्रीहित।</span>
           </motion.p>
 

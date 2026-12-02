@@ -12,7 +12,7 @@ const values = [
   {
     icon: Award,
     title: "Quality",
-    description: "We source only the finest materials - pure brass, natural incense, and authentic ritual items."
+    description: "We source authentic pooja essentials, selected for daily worship and festivals."
   },
   {
     icon: Users,
@@ -74,7 +74,7 @@ const AboutUs = () => {
                   deeply personal, and the items used in worship should reflect that sanctity.
                 </p>
                 <p className="font-body text-muted-foreground leading-relaxed">
-                  From handcrafted brass diyas to premium incense, every product in our collection is 
+                  From daily pooja samagri to festival kits, every product in our collection is 
                   carefully selected to enhance your spiritual journey. We partner directly with artisan 
                   communities, ensuring fair wages and preserving traditional craftsmanship.
                 </p>

@@ -5,7 +5,7 @@ const features = [
   {
     icon: Award,
     title: "100% Authentic Products",
-    description: "Every item is sourced from trusted artisans. Pure brass, genuine materials, no compromises.",
+    description: "Every item is chosen for worship. Genuine pooja essentials, no compromises.",
   },
   {
     icon: Truck,

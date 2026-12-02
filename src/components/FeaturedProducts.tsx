@@ -52,7 +52,7 @@ const FeaturedProducts = () => {
             Sacred Essentials
           </h2>
           <p className="font-body text-muted-foreground text-lg max-w-2xl mx-auto">
-            Handpicked brass pooja items crafted with devotion. Every piece tells a story of tradition.
+            Handpicked pooja essentials for daily worship and festivals. Every piece is chosen with devotion.
           </p>
         </motion.div>
 

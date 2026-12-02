@@ -245,7 +245,7 @@ const Categories = () => {
                   id="slug"
                   value={formData.slug}
                   onChange={(e) => setFormData({ ...formData, slug: e.target.value })}
-                  placeholder="brass-items"
+                  placeholder="pooja-essentials"
                 />
               </div>
               <div className="space-y-2">

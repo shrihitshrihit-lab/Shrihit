@@ -182,7 +182,7 @@ const Collections = () => {
     <div className="min-h-screen bg-background">
       <Seo
         title="Shop All Pooja Essentials | Shrihit"
-        description="Browse our full collection of brass pooja items, diyas, incense, malas and curated gift sets. Free shipping available."
+        description="Browse our full collection of pooja essentials for daily worship and festivals. Premium quality, pan-India delivery."
       />
       <Header />
 
@@ -202,7 +202,7 @@ const Collections = () => {
               Pooja Essentials
             </h1>
             <p className="font-body text-muted-foreground text-lg max-w-2xl mx-auto">
-              Discover our handpicked collection of authentic brass pooja items, traditional diyas, premium incense, and curated gift sets.
+              Discover our handpicked collection of authentic pooja essentials for daily worship and festivals.
             </p>
           </motion.div>
         </div>
