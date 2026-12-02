@@ -40,7 +40,7 @@ const Checkout = () => {
     pincode: "",
   });
 
-  const shippingThreshold = storeSettings?.free_shipping_threshold ?? 600;
+  const shippingThreshold = storeSettings?.free_shipping_threshold ?? 299;
   const shippingCost = storeSettings?.shipping_cost ?? 80;
   // Shipping is waived only when every item ships free, so adding one
   // free-shipping product cannot make an entire mixed cart ship free.

@@ -108,7 +108,7 @@ const resolveAmountInPaise = async (orderNumber: string): Promise<number> => {
     : undefined;
 
   const shippingCost = Number(settings?.shipping_cost ?? 80);
-  const freeShippingThreshold = Number(settings?.free_shipping_threshold ?? 600);
+  const freeShippingThreshold = Number(settings?.free_shipping_threshold ?? 299);
   const shipping =
     everyItemShipsFree || itemsTotal >= freeShippingThreshold ? 0 : shippingCost;
 
