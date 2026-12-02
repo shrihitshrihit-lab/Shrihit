@@ -12,8 +12,8 @@ const Index = () => {
   return (
     <div className="min-h-screen bg-background">
       <Seo
-        title="Shrihit - Premium Pooja Essentials | Authentic Brass Pooja Items"
-        description="Shop authentic brass pooja items, diyas, aarti thalis & spiritual essentials. Premium quality, pan-India delivery."
+        title="Shrihit - Premium Pooja Essentials | Authentic Pooja Items"
+        description="Shop authentic pooja essentials for daily rituals and festivals. Premium quality, pan-India delivery. भरोसे का नाम — श्रीहित।"
       />
       <Header />
       <main>

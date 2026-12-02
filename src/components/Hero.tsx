@@ -45,7 +45,7 @@ const Hero = () => {
             transition={{ duration: 0.8, delay: 0.2 }}
             className="font-body text-lg md:text-xl text-muted-foreground leading-relaxed mb-8 max-w-lg"
           >
-            Authentic brass pooja items, handcrafted with love. 
+            Authentic pooja essentials, chosen with care.
             From daily rituals to grand celebrations — we bring the sacred to your doorstep.
           </motion.p>
 

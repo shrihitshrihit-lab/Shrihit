@@ -11,7 +11,7 @@ const milestones = [
   {
     year: "2019",
     title: "First Collection",
-    description: "We launched our first curated collection of brass diyas and bells, handcrafted by skilled artisans from Moradabad, the brass capital of India."
+    description: "We launched our first curated collection of pooja essentials for daily worship and festivals."
   },
   {
     year: "2020",
@@ -80,7 +80,7 @@ const OurStory = () => {
                 </h2>
                 <p className="font-body text-muted-foreground leading-relaxed mb-4">
                   It was during a visit to my grandmother&apos;s home in a small village that the idea for 
-                  Shrihit was born. I watched as she polished her collection of brass diyas - each one 
+                  Shrihit was born. I watched as she laid out her pooja essentials — each one 
                   handed down through generations, each with its own story and significance.
                 </p>
                 <p className="font-body text-muted-foreground leading-relaxed mb-4">
