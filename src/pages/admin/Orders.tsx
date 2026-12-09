@@ -37,9 +37,36 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { format } from "date-fns";
+
+/** Fixed India Post / business-parcel stamp printed on every 4×6 shipping label. */
+const SHIPPING_LABEL_STAMP = [
+  "Business Parcel",
+  "1419517557",
+  "HR-KNL-BP-ADV-268",
+  "SH-in",
+  "Karnal",
+  "7988140173",
+] as const;
+
+const LABEL_PRINTABLE_STATUSES = new Set(["shipped", "delivered"]);
+
+const escapeHtml = (value: string) =>
+  value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+
+const canPrintShippingLabel = (status: string) => LABEL_PRINTABLE_STATUSES.has(status);
 
 interface ShippingAddress {
   full_name: string;
@@ -600,6 +627,163 @@ const Orders = () => {
     invoiceWindow.print();
   };
 
+  /**
+   * Opens a 4×6 in shipping label for thermal / label printers.
+   * Layout matches the India Post business-parcel slip: recipient block on top,
+   * fixed stamp at bottom-left, and clear space on the right for the barcode sticker.
+   */
+  const printShippingLabel = (order: Order) => {
+    if (!canPrintShippingLabel(order.status)) {
+      toast({
+        title: "Label not available yet",
+        description: "Shipping labels can be printed once the order is shipped or delivered.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const address = order.shipping_address;
+    const cityLine = [address.city, address.state].filter((part) => (part || "").trim()).join(", ");
+    const addressLines = [
+      address.address_line1,
+      address.address_line2,
+      cityLine,
+      address.pincode,
+      address.phone,
+    ]
+      .map((line) => (line || "").trim())
+      .filter(Boolean)
+      .map(escapeHtml);
+
+    const stampHtml = SHIPPING_LABEL_STAMP.map(
+      (line) => `<div class="stamp-line">${escapeHtml(line)}</div>`,
+    ).join("");
+
+    const labelWindow = window.open("", "_blank", "width=420,height=640");
+    if (!labelWindow) {
+      toast({
+        title: "Popup blocked",
+        description: "Allow popups for this site to print shipping labels.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    labelWindow.document.write(`
+      <!DOCTYPE html>
+      <html>
+        <head>
+          <meta charset="utf-8" />
+          <title>Shipping Label - ${escapeHtml(order.order_number)}</title>
+          <style>
+            @page {
+              size: 4in 6in;
+              margin: 0;
+            }
+            * { box-sizing: border-box; }
+            html, body {
+              margin: 0;
+              padding: 0;
+              width: 4in;
+              height: 6in;
+              background: #fff;
+              color: #0b3d91;
+              font-family: Arial, Helvetica, sans-serif;
+              -webkit-print-color-adjust: exact;
+              print-color-adjust: exact;
+            }
+            .label {
+              width: 4in;
+              height: 6in;
+              padding: 0.28in 0.25in 0.22in;
+              display: flex;
+              flex-direction: column;
+              position: relative;
+              overflow: hidden;
+            }
+            .to {
+              font-size: 15pt;
+              font-weight: 700;
+              margin-bottom: 0.12in;
+              letter-spacing: 0.01em;
+            }
+            .name {
+              font-size: 16pt;
+              font-weight: 700;
+              line-height: 1.25;
+              margin-bottom: 0.08in;
+              max-width: 3.1in;
+            }
+            .address {
+              font-size: 13.5pt;
+              font-weight: 600;
+              line-height: 1.35;
+              max-width: 3.1in;
+            }
+            .address div + div { margin-top: 0.02in; }
+            .footer {
+              margin-top: auto;
+              display: flex;
+              align-items: flex-end;
+              justify-content: space-between;
+              gap: 0.15in;
+              min-height: 1.55in;
+            }
+            .stamp {
+              font-size: 10.5pt;
+              font-weight: 700;
+              line-height: 1.28;
+              max-width: 2.15in;
+            }
+            .stamp-line + .stamp-line { margin-top: 0.01in; }
+            .barcode-space {
+              width: 1.15in;
+              height: 1.45in;
+              flex-shrink: 0;
+            }
+            @media screen {
+              body {
+                background: #e8e8e8;
+                display: flex;
+                justify-content: center;
+                padding: 24px;
+                width: auto;
+                height: auto;
+                min-height: 100vh;
+              }
+              .label {
+                background: #fff;
+                box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+              }
+            }
+          </style>
+        </head>
+        <body>
+          <div class="label">
+            <div class="to">To,</div>
+            <div class="name">${escapeHtml(address.full_name || "")}</div>
+            <div class="address">
+              ${addressLines.map((line) => `<div>${line}</div>`).join("")}
+            </div>
+            <div class="footer">
+              <div class="stamp">${stampHtml}</div>
+              <div class="barcode-space" aria-hidden="true"></div>
+            </div>
+          </div>
+          <script>
+            window.onload = function () {
+              setTimeout(function () {
+                window.focus();
+                window.print();
+              }, 150);
+            };
+          </script>
+        </body>
+      </html>
+    `);
+    labelWindow.document.close();
+  };
+
   const stats = {
     total: orders.length,
     pending: orders.filter(o => o.status === "pending").length,
@@ -761,6 +945,30 @@ const Orders = () => {
                     </TableCell>
                     <TableCell className="text-right">
                       <div className="flex items-center justify-end gap-1">
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <span className="inline-flex">
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => printShippingLabel(order)}
+                                disabled={!canPrintShippingLabel(order.status)}
+                                aria-label={
+                                  canPrintShippingLabel(order.status)
+                                    ? `Print 4x6 shipping label for order ${order.order_number}`
+                                    : `Shipping label available after order is shipped`
+                                }
+                              >
+                                <Printer size={16} />
+                              </Button>
+                            </span>
+                          </TooltipTrigger>
+                          <TooltipContent>
+                            {canPrintShippingLabel(order.status)
+                              ? "Print 4×6 shipping label"
+                              : "Available once order is shipped"}
+                          </TooltipContent>
+                        </Tooltip>
                         <Button variant="ghost" size="sm" onClick={() => viewOrderDetails(order)}>
                           <Eye size={16} />
                         </Button>
@@ -791,6 +999,17 @@ const Orders = () => {
                   Order #{selectedOrder?.order_number}
                 </DialogTitle>
                 <div className="flex items-center gap-2">
+                  {selectedOrder && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => printShippingLabel(selectedOrder)}
+                      disabled={!canPrintShippingLabel(selectedOrder.status)}
+                    >
+                      <Printer size={16} className="mr-2" />
+                      Print Label
+                    </Button>
+                  )}
                   <Button variant="outline" size="sm" onClick={printInvoice}>
                     <Printer size={16} className="mr-2" />
                     Print Invoice
