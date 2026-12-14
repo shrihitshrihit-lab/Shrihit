@@ -731,9 +731,11 @@ const Orders = () => {
               justify-content: flex-end;
             }
             .stamp {
-              font-size: 10.5pt;
+              font-family: "Courier New", Courier, monospace;
+              font-size: 10pt;
               font-weight: 700;
-              line-height: 1.28;
+              line-height: 1.32;
+              letter-spacing: 0.02em;
               max-width: 2.15in;
               text-align: left;
             }
