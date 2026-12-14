@@ -633,8 +633,7 @@ const Orders = () => {
 
   /**
    * Opens a 4×6 in shipping label for thermal / label printers.
-   * Recipient address on top, stamp immediately below it (left), with clear space
-   * on the right for the barcode sticker.
+   * Recipient address on top, stamp immediately below it on the right.
    */
   const printShippingLabel = (order: Order) => {
     if (!canPrintShippingLabel(order.status)) {
@@ -729,21 +728,16 @@ const Orders = () => {
               margin-top: 0.14in;
               display: flex;
               align-items: flex-start;
-              justify-content: space-between;
-              gap: 0.15in;
+              justify-content: flex-end;
             }
             .stamp {
               font-size: 10.5pt;
               font-weight: 700;
               line-height: 1.28;
               max-width: 2.15in;
+              text-align: left;
             }
             .stamp-line + .stamp-line { margin-top: 0.01in; }
-            .barcode-space {
-              width: 1.15in;
-              height: 1.45in;
-              flex-shrink: 0;
-            }
             @media screen {
               body {
                 background: #e8e8e8;
@@ -770,7 +764,6 @@ const Orders = () => {
             </div>
             <div class="stamp-block">
               <div class="stamp">${stampHtml}</div>
-              <div class="barcode-space" aria-hidden="true"></div>
             </div>
           </div>
           <script>
