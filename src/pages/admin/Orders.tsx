@@ -633,8 +633,8 @@ const Orders = () => {
 
   /**
    * Opens a 4×6 in shipping label for thermal / label printers.
-   * Layout matches the India Post business-parcel slip: recipient block on top,
-   * fixed stamp at bottom-left, and clear space on the right for the barcode sticker.
+   * Recipient address on top, stamp immediately below it (left), with clear space
+   * on the right for the barcode sticker.
    */
   const printShippingLabel = (order: Order) => {
     if (!canPrintShippingLabel(order.status)) {
@@ -712,26 +712,25 @@ const Orders = () => {
               letter-spacing: 0.01em;
             }
             .name {
-              font-size: 16pt;
+              font-size: 14pt;
               font-weight: 700;
               line-height: 1.25;
-              margin-bottom: 0.08in;
+              margin-bottom: 0.06in;
               max-width: 3.1in;
             }
             .address {
-              font-size: 13.5pt;
+              font-size: 11pt;
               font-weight: 600;
-              line-height: 1.35;
+              line-height: 1.3;
               max-width: 3.1in;
             }
-            .address div + div { margin-top: 0.02in; }
-            .footer {
-              margin-top: auto;
+            .address div + div { margin-top: 0.015in; }
+            .stamp-block {
+              margin-top: 0.14in;
               display: flex;
-              align-items: flex-end;
+              align-items: flex-start;
               justify-content: space-between;
               gap: 0.15in;
-              min-height: 1.55in;
             }
             .stamp {
               font-size: 10.5pt;
@@ -769,7 +768,7 @@ const Orders = () => {
             <div class="address">
               ${addressLines.map((line) => `<div>${line}</div>`).join("")}
             </div>
-            <div class="footer">
+            <div class="stamp-block">
               <div class="stamp">${stampHtml}</div>
               <div class="barcode-space" aria-hidden="true"></div>
             </div>
