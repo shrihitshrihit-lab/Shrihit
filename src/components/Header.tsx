@@ -55,7 +55,6 @@ const Header = () => {
     { name: "Home", href: "/" },
     { name: "Shop All", href: "/collections" },
     { name: "Diyas & Lamps", href: "/collections?category=diyas-lamps" },
-    { name: "Diwali Special", href: "/collections?category=festival-specials" },
     { name: "Gift Sets", href: "/collections?category=gift-sets" },
   ];
 

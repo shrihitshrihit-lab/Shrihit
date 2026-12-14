@@ -59,9 +59,6 @@ const Hero = () => {
               Shop Collection
               <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
             </Button>
-            <Button variant="outline" size="lg">
-              Diwali Special
-            </Button>
           </motion.div>
 
           {/* Trust Indicators */}
