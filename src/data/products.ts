@@ -307,7 +307,7 @@ export const products: Product[] = [
     price: 699,
     originalPrice: null,
     images: [productDiya, productDiwaliKit, productThali],
-    badge: "Diwali Special",
+    badge: null,
     category: "diyas",
     popularity: 92,
     createdAt: "2024-03-05",

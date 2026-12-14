@@ -271,7 +271,7 @@ const Coupons = () => {
                 id="code"
                 value={formData.code}
                 onChange={(e) => setFormData({ ...formData, code: e.target.value.toUpperCase() })}
-                placeholder="DIWALI20"
+                placeholder="SAVE20"
                 className="uppercase font-mono"
               />
             </div>
@@ -282,7 +282,7 @@ const Coupons = () => {
                 id="description"
                 value={formData.description}
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                placeholder="Diwali festive offer"
+                placeholder="Festive offer"
               />
             </div>
 
