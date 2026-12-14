@@ -163,6 +163,8 @@ const Orders = () => {
   const [isDeleting, setIsDeleting] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
+  // Default to paid so unfinished checkouts don't clutter the queue
+  const [paymentFilter, setPaymentFilter] = useState<string>("paid");
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
@@ -444,7 +446,9 @@ const Orders = () => {
       order.order_number.toLowerCase().includes(searchQuery.toLowerCase()) ||
       order.shipping_address.full_name.toLowerCase().includes(searchQuery.toLowerCase());
     const matchesStatus = statusFilter === "all" || order.status === statusFilter;
-    return matchesSearch && matchesStatus;
+    const matchesPayment =
+      paymentFilter === "all" || order.payment_status === paymentFilter;
+    return matchesSearch && matchesStatus && matchesPayment;
   });
 
   const allFilteredSelected =
@@ -784,12 +788,14 @@ const Orders = () => {
     labelWindow.document.close();
   };
 
+  const paidOrders = orders.filter((o) => o.payment_status === "paid");
+  const unpaidCount = orders.filter((o) => o.payment_status !== "paid").length;
   const stats = {
-    total: orders.length,
-    pending: orders.filter(o => o.status === "pending").length,
-    processing: orders.filter(o => o.status === "processing").length,
-    shipped: orders.filter(o => o.status === "shipped").length,
-    delivered: orders.filter(o => o.status === "delivered").length,
+    total: paidOrders.length,
+    pending: paidOrders.filter(o => o.status === "pending").length,
+    processing: paidOrders.filter(o => o.status === "processing").length,
+    shipped: paidOrders.filter(o => o.status === "shipped").length,
+    delivered: paidOrders.filter(o => o.status === "delivered").length,
   };
 
   return (
@@ -824,10 +830,10 @@ const Orders = () => {
           </div>
         </div>
 
-        {/* Stats Cards */}
+        {/* Stats Cards — based on paid orders */}
         <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">
           {[
-            { label: "Total", value: stats.total, color: "bg-muted" },
+            { label: "Paid orders", value: stats.total, color: "bg-muted" },
             { label: "Pending", value: stats.pending, color: "bg-yellow-100" },
             { label: "Processing", value: stats.processing, color: "bg-blue-100" },
             { label: "Shipped", value: stats.shipped, color: "bg-purple-100" },
@@ -839,6 +845,12 @@ const Orders = () => {
             </div>
           ))}
         </div>
+        {unpaidCount > 0 && paymentFilter === "paid" && (
+          <p className="text-sm text-muted-foreground mb-4">
+            Hiding {unpaidCount} unpaid / pending-payment order
+            {unpaidCount === 1 ? "" : "s"}. Switch Payment to “Pending” or “All payments” to view them.
+          </p>
+        )}
 
         {/* Filters */}
         <div className="flex flex-col sm:flex-row gap-4 mb-6">
@@ -851,13 +863,23 @@ const Orders = () => {
               className="pl-10"
             />
           </div>
+          <Select value={paymentFilter} onValueChange={setPaymentFilter}>
+            <SelectTrigger className="w-full sm:w-48">
+              <SelectValue placeholder="Filter by payment" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="paid">Paid (default)</SelectItem>
+              <SelectItem value="pending">Pending payment</SelectItem>
+              <SelectItem value="all">All payments</SelectItem>
+            </SelectContent>
+          </Select>
           <Select value={statusFilter} onValueChange={setStatusFilter}>
             <SelectTrigger className="w-full sm:w-48">
               <Filter size={16} className="mr-2" />
               <SelectValue placeholder="Filter by status" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All Orders</SelectItem>
+              <SelectItem value="all">All statuses</SelectItem>
               <SelectItem value="pending">Pending</SelectItem>
               <SelectItem value="processing">Processing</SelectItem>
               <SelectItem value="shipped">Shipped</SelectItem>
@@ -874,7 +896,11 @@ const Orders = () => {
         ) : filteredOrders.length === 0 ? (
           <div className="bg-card rounded-xl p-12 text-center shadow-sm border border-border">
             <Package size={48} className="mx-auto text-muted-foreground mb-4" />
-            <p className="text-muted-foreground">No orders found</p>
+            <p className="text-muted-foreground">
+              {paymentFilter === "paid"
+                ? "No paid orders match your filters"
+                : "No orders found"}
+            </p>
           </div>
         ) : (
           <div className="bg-card rounded-xl shadow-sm border border-border overflow-hidden">
