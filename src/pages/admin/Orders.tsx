@@ -46,7 +46,7 @@ import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { format } from "date-fns";
 
-/** Fixed India Post / business-parcel stamp printed on every 4×6 shipping label. */
+/** Fixed India Post / business-parcel stamp printed on shipping labels and invoices. */
 const SHIPPING_LABEL_STAMP = [
   "Business Parcel",
   "1419517557",
@@ -576,7 +576,7 @@ const Orders = () => {
       .map(
         (item) => `
         <tr>
-          <td style="padding:8px 0;">${item.product_name}</td>
+          <td style="padding:8px 0;">${escapeHtml(item.product_name)}</td>
           <td style="padding:8px 0;text-align:center;">${item.quantity}</td>
           <td style="padding:8px 0;text-align:right;">₹${item.price}</td>
           <td style="padding:8px 0;text-align:right;">₹${item.price * item.quantity}</td>
@@ -587,10 +587,18 @@ const Orders = () => {
     const invoiceWindow = window.open("", "_blank", "width=800,height=900");
     if (!invoiceWindow) return;
 
+    const address = selectedOrder.shipping_address;
+    const stampHtml = SHIPPING_LABEL_STAMP.map(
+      (line) => `<div class="stamp-line">${escapeHtml(line)}</div>`,
+    ).join("");
+    const addressLine2 = address.address_line2
+      ? `, ${escapeHtml(address.address_line2)}`
+      : "";
+
     invoiceWindow.document.write(`
       <html>
         <head>
-          <title>Invoice - ${selectedOrder.order_number}</title>
+          <title>Invoice - ${escapeHtml(selectedOrder.order_number)}</title>
           <style>
             body { font-family: Arial, sans-serif; padding: 32px; color: #1a1a1a; }
             h1 { font-size: 22px; margin-bottom: 4px; }
@@ -600,18 +608,33 @@ const Orders = () => {
             th:nth-child(2) { text-align: center; }
             .total-row td { border-top: 2px solid #333; font-weight: bold; padding-top: 8px; }
             .meta { color: #555; margin-bottom: 4px; }
+            .ship-to p { margin: 0 0 4px; }
+            .stamp {
+              margin-top: 12px;
+              text-align: right;
+              font-family: "Courier New", Courier, monospace;
+              font-size: 13px;
+              font-weight: 700;
+              line-height: 1.35;
+              letter-spacing: 0.02em;
+              color: #0b3d91;
+            }
+            .stamp-line { margin: 0; }
           </style>
         </head>
         <body>
           <h1>Shrihit</h1>
-          <p class="meta">Invoice for Order #${selectedOrder.order_number}</p>
+          <p class="meta">Invoice for Order #${escapeHtml(selectedOrder.order_number)}</p>
           <p class="meta">Date: ${format(new Date(selectedOrder.created_at), "dd MMM yyyy, HH:mm")}</p>
-          <p class="meta">Payment: ${selectedOrder.payment_method.toUpperCase()} (${selectedOrder.payment_status})</p>
+          <p class="meta">Payment: ${escapeHtml(selectedOrder.payment_method.toUpperCase())} (${escapeHtml(selectedOrder.payment_status)})</p>
           <hr />
-          <p><strong>${selectedOrder.shipping_address.full_name}</strong></p>
-          <p>${selectedOrder.shipping_address.address_line1}${selectedOrder.shipping_address.address_line2 ? ", " + selectedOrder.shipping_address.address_line2 : ""}</p>
-          <p>${selectedOrder.shipping_address.city}, ${selectedOrder.shipping_address.state} - ${selectedOrder.shipping_address.pincode}</p>
-          <p>Phone: ${selectedOrder.shipping_address.phone}</p>
+          <div class="ship-to">
+            <p><strong>${escapeHtml(address.full_name || "")}</strong></p>
+            <p>${escapeHtml(address.address_line1 || "")}${addressLine2}</p>
+            <p>${escapeHtml(address.city || "")}, ${escapeHtml(address.state || "")} - ${escapeHtml(address.pincode || "")}</p>
+            <p>Phone: ${escapeHtml(address.phone || "")}</p>
+            <div class="stamp">${stampHtml}</div>
+          </div>
           <table>
             <thead>
               <tr><th>Item</th><th>Qty</th><th>Price</th><th>Amount</th></tr>
