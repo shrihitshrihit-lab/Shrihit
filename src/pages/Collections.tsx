@@ -49,7 +49,7 @@ const Collections = () => {
   
   const { addItem } = useCart();
   const { toggleWishlist, isInWishlist } = useWishlist();
-  const { data: products, isLoading: productsLoading } = useProducts();
+  const { data: products, isLoading: productsLoading, isError: productsError } = useProducts();
   const { data: categories, isLoading: categoriesLoading } = useCategories();
 
   // Handle URL category parameter
@@ -484,7 +484,11 @@ const Collections = () => {
                     ))
                   ) : (
                     <div className="col-span-full text-center py-16">
-                      <p className="font-display text-xl text-muted-foreground">No products found.</p>
+                      <p className="font-display text-xl text-muted-foreground">
+                        {productsError
+                          ? "The store is temporarily unavailable. Please try again in a few minutes."
+                          : "No products found."}
+                      </p>
                       {activeCategory !== "all" && (
                         <Button
                           variant="outline"

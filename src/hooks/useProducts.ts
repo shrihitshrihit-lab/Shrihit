@@ -138,7 +138,9 @@ export const useCategories = () => {
         .order("display_order");
 
       if (error) throw error;
-      return data as Category[];
+      return (data as Category[]).filter(
+        (category) => category.slug !== "festival-specials",
+      );
     },
   });
 };

@@ -17,7 +17,7 @@ const fallbackImages = [productThali, productDiya, productIncense, productBell];
 const FeaturedProducts = () => {
   const { addItem } = useCart();
   const { toggleWishlist, isInWishlist } = useWishlist();
-  const { data: products, isLoading } = useFeaturedProducts(4);
+  const { data: products, isLoading, isError } = useFeaturedProducts(4);
 
   const handleAddToCart = (product: Product) => {
     addItem({
@@ -160,10 +160,11 @@ const FeaturedProducts = () => {
             ))
           ) : (
             <div className="col-span-full text-center py-12">
-              <p className="text-muted-foreground">No products available yet. Add products from admin panel.</p>
-              <Link to="/admin/products" className="text-primary hover:underline mt-2 inline-block">
-                Go to Admin Panel →
-              </Link>
+              <p className="text-muted-foreground">
+                {isError
+                  ? "The store is temporarily unavailable. Please try again in a few minutes."
+                  : "No products available yet."}
+              </p>
             </div>
           )}
         </div>
