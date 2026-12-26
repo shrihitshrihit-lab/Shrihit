@@ -203,6 +203,23 @@ Deno.serve(async (req) => {
       throw new Error(lastFailure || "Razorpay did not return an order id.");
     }
 
+    const supabaseUrl = Deno.env.get("SUPABASE_URL")?.trim();
+    const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")?.trim();
+    if (supabaseUrl && serviceRoleKey) {
+      await fetch(
+        `${supabaseUrl}/rest/v1/orders?order_number=eq.${encodeURIComponent(payload.receipt)}`,
+        {
+          method: "PATCH",
+          headers: {
+            Authorization: `Bearer ${serviceRoleKey}`,
+            apikey: serviceRoleKey,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ razorpay_order_id: razorpayResponse.id }),
+        },
+      );
+    }
+
     return new Response(
       JSON.stringify({
         order_id: razorpayResponse.id,
