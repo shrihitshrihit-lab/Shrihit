@@ -107,12 +107,44 @@ const ImageUploader = ({ images, onImagesChange, maxImages = 5 }: ImageUploaderP
     }
 
     const fileName = `${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
+    const contentType = file.type || MIME_TYPE_BY_EXTENSION[fileExt] || "image/*";
+
+    const { data: { session } } = await supabase.auth.getSession();
+    const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+    const supabaseKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+
+    if (session?.access_token && supabaseUrl && supabaseKey) {
+      const r2Response = await fetch(`${supabaseUrl}/functions/v1/upload-product-image`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${session.access_token}`,
+          apikey: supabaseKey,
+          "x-file-name": fileName,
+          "x-file-type": contentType,
+        },
+        body: file,
+      });
+
+      if (r2Response.ok) {
+        const payload = await r2Response.json() as { url?: string };
+        if (payload.url) return payload.url;
+      } else if (r2Response.status !== 503) {
+        const payload = await r2Response.json().catch(() => ({})) as { error?: string };
+        toast({
+          title: "Upload failed",
+          description: payload.error || "Could not upload image to Cloudflare.",
+          variant: "destructive",
+        });
+        return null;
+      }
+    }
+
     const filePath = `products/${fileName}`;
 
     const { error: uploadError } = await supabase.storage
       .from("product-images")
       .upload(filePath, file, {
-        contentType: file.type || MIME_TYPE_BY_EXTENSION[fileExt] || "image/*",
+        contentType,
         upsert: false,
       });
 
@@ -172,8 +204,22 @@ const ImageUploader = ({ images, onImagesChange, maxImages = 5 }: ImageUploaderP
   const removeImage = async (indexToRemove: number) => {
     const imageUrl = images[indexToRemove];
     
-    // Extract file path from URL
     try {
+      const { data: { session } } = await supabase.auth.getSession();
+      const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+      const supabaseKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+      if (session?.access_token && supabaseUrl && supabaseKey) {
+        await fetch(`${supabaseUrl}/functions/v1/upload-product-image`, {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${session.access_token}`,
+            apikey: supabaseKey,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ action: "delete", url: imageUrl }),
+        });
+      }
+
       const url = new URL(imageUrl);
       const pathMatch = url.pathname.match(/\/product-images\/(.+)$/);
       if (pathMatch) {
