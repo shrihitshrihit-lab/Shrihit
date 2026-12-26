@@ -164,7 +164,7 @@ export const useRazorpay = (): UseRazorpayReturn => {
           try {
             const { data: verifyData, error: verifyError } = await supabase.functions.invoke<{ verified: boolean }>(
               "razorpay-verify-payment",
-              { body: response }
+              { body: { ...response, receipt: options.receipt } }
             );
 
             if (verifyError || !verifyData?.verified) {

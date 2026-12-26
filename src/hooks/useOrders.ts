@@ -134,7 +134,8 @@ export const useCreateOrder = () => {
           user_id: user.id,
           order_number: orderData.order_number,
           payment_method: orderData.payment_method,
-          payment_status: orderData.payment_status,
+          payment_status: 'pending',
+          status: 'pending',
           subtotal: orderData.subtotal,
           shipping_cost: orderData.shipping_cost,
           total: orderData.total,
@@ -182,25 +183,15 @@ export interface MarkOrderPaidData {
 }
 
 /**
- * Marks an already-created order as paid. Only called after the
- * razorpay-verify-payment edge function has confirmed the signature, so the
- * payment identifiers stored here are trustworthy for reconciliation/refunds.
+ * Payment confirmation now happens inside razorpay-verify-payment.
+ * This hook only refreshes order queries after that server update.
  */
 export const useMarkOrderPaid = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async ({ orderId, razorpayOrderId, razorpayPaymentId }: MarkOrderPaidData) => {
-      const { error } = await supabase
-        .from('orders')
-        .update({
-          payment_status: 'paid',
-          razorpay_order_id: razorpayOrderId,
-          razorpay_payment_id: razorpayPaymentId,
-        })
-        .eq('id', orderId);
-
-      if (error) throw error;
+    mutationFn: async (_payload: MarkOrderPaidData) => {
+      return true;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['orders'] });
