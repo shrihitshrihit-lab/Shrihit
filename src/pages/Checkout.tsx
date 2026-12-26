@@ -142,7 +142,7 @@ const Checkout = () => {
       const pendingOrder = await createOrder.mutateAsync(orderData);
 
       await initiatePayment({
-        receipt: orderNumber,
+        receipt: pendingOrder.order_number,
         name: `${formData.firstName} ${formData.lastName}`,
         email: formData.email,
         contact: formData.phone,

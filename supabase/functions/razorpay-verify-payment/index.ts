@@ -143,14 +143,11 @@ Deno.serve(async (req) => {
 
     const paidAmount = Number(razorpayPayment.amount ?? razorpayOrder.amount ?? 0);
     const expectedAmount = Math.round(Number(order.total) * 100);
-    // Charge amount is computed server-side at Razorpay order creation. The
-    // stored order.total can drift if the client wrote a different figure, so
-    // trust the Razorpay order amount as the paid amount.
     const razorpayAmount = Number(razorpayOrder.amount ?? 0);
-    if (paidAmount !== razorpayAmount) {
-      return json({ verified: false, error: "Paid amount does not match the Razorpay order." }, 400);
+    if (paidAmount !== razorpayAmount || razorpayAmount !== expectedAmount) {
+      return json({ verified: false, error: "Paid amount does not match the order total." }, 400);
     }
-    if (expectedAmount > 0 && razorpayAmount < 100) {
+    if (expectedAmount < 100) {
       return json({ verified: false, error: "Paid amount is invalid." }, 400);
     }
 

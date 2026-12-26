@@ -127,48 +127,35 @@ export const useCreateOrder = () => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error('Not authenticated');
 
-      // Create order
-      const { data: order, error: orderError } = await supabase
-        .from('orders')
-        .insert({
-          user_id: user.id,
-          order_number: orderData.order_number,
-          payment_method: orderData.payment_method,
-          payment_status: 'pending',
-          status: 'pending',
-          subtotal: orderData.subtotal,
-          shipping_cost: orderData.shipping_cost,
-          total: orderData.total,
-          coupon_code: orderData.coupon_code ?? null,
-          discount_amount: orderData.discount_amount ?? 0,
+      const { data, error } = await supabase.functions.invoke<{
+        id: string;
+        order_number: string;
+        total: number;
+        error?: string;
+      }>('create-shop-order', {
+        body: {
           customer_email: orderData.customer_email ?? orderData.shipping_address.email ?? null,
+          coupon_code: orderData.coupon_code ?? null,
           shipping_address: orderData.shipping_address,
-        })
-        .select()
-        .single();
+          items: orderData.items.map((item) => ({
+            product_id: item.product_id,
+            quantity: item.quantity,
+          })),
+        },
+      });
 
-      if (orderError) throw orderError;
-
-      // Create order items
-      const orderItems = orderData.items.map(item => ({
-        order_id: order.id,
-        product_id: item.product_id,
-        product_name: item.product_name,
-        product_image: item.product_image,
-        quantity: item.quantity,
-        price: item.price,
-      }));
-
-      const { error: itemsError } = await supabase
-        .from('order_items')
-        .insert(orderItems);
-
-      if (itemsError) throw itemsError;
+      if (error) {
+        throw new Error(error.message || 'Could not create the order.');
+      }
+      if (!data?.id || data.error) {
+        throw new Error(data?.error || 'Could not create the order.');
+      }
 
       return {
-        ...order,
-        shipping_address: order.shipping_address as unknown as Order['shipping_address'],
-      } as Order;
+        id: data.id,
+        order_number: data.order_number,
+        total: data.total,
+      };
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['orders'] });
