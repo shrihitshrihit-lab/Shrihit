@@ -253,6 +253,15 @@ const Settings = () => {
               If WhatsApp API secrets are missing, the Orders page still gives you a one-click WhatsApp chat link with the tracking message pre-filled.
               Store email/phone above are used as your public contact details.
             </p>
+            <p className="text-xs text-muted-foreground mt-3">
+              Product photos upload to Cloudflare R2 when these Edge Function secrets are set:
+              <code className="text-xs"> R2_ACCOUNT_ID</code>,
+              <code className="text-xs"> R2_ACCESS_KEY_ID</code>,
+              <code className="text-xs"> R2_SECRET_ACCESS_KEY</code>,
+              <code className="text-xs"> R2_BUCKET</code>,
+              <code className="text-xs"> R2_PUBLIC_BASE_URL</code>.
+              Original image quality is kept; files are not compressed.
+            </p>
           </div>
 
           <Button onClick={handleSaveSettings} className="w-full" disabled={isSaving}>
