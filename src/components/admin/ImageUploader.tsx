@@ -114,25 +114,35 @@ const ImageUploader = ({ images, onImagesChange, maxImages = 5 }: ImageUploaderP
     const supabaseKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 
     if (session?.access_token && supabaseUrl && supabaseKey) {
-      const r2Response = await fetch(`${supabaseUrl}/functions/v1/upload-product-image`, {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${session.access_token}`,
-          apikey: supabaseKey,
-          "x-file-name": fileName,
-          "x-file-type": contentType,
-        },
-        body: file,
-      });
+      try {
+        const r2Response = await fetch(`${supabaseUrl}/functions/v1/upload-product-image`, {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${session.access_token}`,
+            apikey: supabaseKey,
+            "x-file-name": fileName,
+            "x-file-type": contentType,
+          },
+          body: file,
+        });
 
-      if (r2Response.ok) {
-        const payload = await r2Response.json() as { url?: string };
-        if (payload.url) return payload.url;
-      } else if (r2Response.status !== 503) {
-        const payload = await r2Response.json().catch(() => ({})) as { error?: string };
+        if (r2Response.ok) {
+          const payload = await r2Response.json() as { url?: string };
+          if (payload.url) return payload.url;
+        } else if (r2Response.status !== 503) {
+          const payload = await r2Response.json().catch(() => ({})) as { error?: string };
+          toast({
+            title: "Upload failed",
+            description: payload.error || "Could not upload image to Cloudflare.",
+            variant: "destructive",
+          });
+          return null;
+        }
+      } catch (error) {
+        console.error("Cloudflare upload error:", error);
         toast({
           title: "Upload failed",
-          description: payload.error || "Could not upload image to Cloudflare.",
+          description: "Could not upload image. Please try again.",
           variant: "destructive",
         });
         return null;
